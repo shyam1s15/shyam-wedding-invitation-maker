@@ -497,7 +497,7 @@ function drawPageTwoInvitation(
   }
   drawShubhLagnaSeal(ctx, textCX, 580, isGu);
 
-  let cursorY = 626;
+  let cursorY = 616;
   const para = buildInvitationParagraph(
     opts.guestName,
     opts.honorificPrefix,
@@ -510,20 +510,20 @@ function drawPageTwoInvitation(
   ctx.textAlign = 'center';
   ctx.fillStyle = '#381B20';
   ctx.font = isGu
-    ? '400 13.5px "Noto Sans Gujarati", sans-serif'
-    : '400 13px "Plus Jakarta Sans", sans-serif';
+    ? '400 12.5px "Noto Sans Gujarati", sans-serif'
+    : '400 12.2px "Plus Jakarta Sans", sans-serif';
   const pLines = wrapLines(ctx, para, w - 210);
-  for (const line of pLines.slice(0, 7)) {
+  for (const line of pLines.slice(0, 9)) {
     ctx.fillText(line, textCX, cursorY);
-    cursorY += 21;
+    cursorY += 18.5;
   }
 
   if (opts.personalNote?.trim()) {
-    cursorY += 6;
+    cursorY += 4;
     ctx.fillStyle = '#7B1E2B';
     ctx.font = isGu
-      ? 'italic 600 13px "Noto Sans Gujarati", sans-serif'
-      : 'italic 600 14px "Cormorant Garamond", serif';
+      ? 'italic 600 12.5px "Noto Sans Gujarati", sans-serif'
+      : 'italic 600 13.5px "Cormorant Garamond", serif';
     ctx.fillText(`“${opts.personalNote.trim()}”`, textCX, cursorY);
   }
 
@@ -629,20 +629,20 @@ function drawPageThreeCeremonies(
   ctx.textAlign = 'center';
   ctx.fillStyle = '#5E2831';
   ctx.font = isGu
-    ? '400 12px "Noto Sans Gujarati", sans-serif'
-    : 'italic 500 13px "Cormorant Garamond", serif';
+    ? '400 11.5px "Noto Sans Gujarati", sans-serif'
+    : 'italic 500 12px "Cormorant Garamond", serif';
   const c1 = wrapLines(
     ctx,
     isGu ? KANKOTRI_DATA.blessings[0].gu : KANKOTRI_DATA.blessings[0].en,
-    w / 2 - 60
+    w / 2 - 56
   );
   const c2 = wrapLines(
     ctx,
     isGu ? KANKOTRI_DATA.blessings[1].gu : KANKOTRI_DATA.blessings[1].en,
-    w / 2 - 60
+    w / 2 - 56
   );
-  c1.slice(0, 2).forEach((l, i) => ctx.fillText(l, w * 0.27, 166 + i * 17));
-  c2.slice(0, 2).forEach((l, i) => ctx.fillText(l, w * 0.73, 166 + i * 17));
+  c1.slice(0, 3).forEach((l, i) => ctx.fillText(l, w * 0.27, 162 + i * 16));
+  c2.slice(0, 3).forEach((l, i) => ctx.fillText(l, w * 0.73, 162 + i * 16));
 
   // Mangalik Prasango Heading
   ctx.fillStyle = '#7B1E2B';

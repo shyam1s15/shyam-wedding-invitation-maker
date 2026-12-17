@@ -73,18 +73,18 @@ export const KANKOTRI_DATA = {
     wedding_weekday_en: 'Saturday',
   },
   invocations: [
-    { gu: '॥ શ્રી ગણેશાય નમઃ ॥', en: '॥ Shree Ganeshay Namah ॥' },
-    { gu: '॥ શ્રી આશાપુરા માતાયે નમઃ ॥', en: '॥ Shree Ashapura Mataye Namah ॥' },
-    { gu: '॥ શ્રી ખોડિયાર માતાજી ॥', en: '॥ Shree Khodiyar Mataji ॥' },
+    { gu: '॥ શ્રી ગણેશાય નમઃ ॥', en: 'Shree Ganeshay Namah' },
+    { gu: '॥ શ્રી આશાપુરા માતાયે નમઃ ॥', en: 'Shree Ashapura Mataye Namah' },
+    { gu: '॥ શ્રી ખોડિયાર માતાજીયે નમઃ ॥', en: 'Shree Khodiyar Matajiye Namah' },
   ],
   blessings: [
     {
-      gu: '॥ શ્રીમાન ગણેશાય નમઃ ॥ શ્રી ગોળેશ્વર મહાદેવ સહકુટુંબ હાજર થઈને પ્રસન્ન થશો, શ્રી ખેતલપ, વિષ્ણુ, ભૈરવ ॥',
-      en: 'Shree Goleshwar Mahadev, may you be present with your family and be pleased — Shree Khetalap, Vishnu, Bhairav.',
+      gu: '॥ સિદ્ધિ ગણેશ સદા સહાયતે, શ્રી ગોળેશ્વર મહાદેવ સહકુટુંબ પ્રસન્ન થશો — શ્રી ક્ષેત્રપાલ, વિષ્ણુ તથા ભૈરવ ॥',
+      en: 'May Siddhi Ganesh always be our help. May Shree Goleshwar Mahadev be pleased with his family — Shree Kshetrapal, Vishnu and Bhairav.',
     },
     {
-      gu: '॥ સત્ય તથા દયાથી પ્રભાવે, શુભ કાર્ય આરંભ થાય, પાપ તાપો થી રહિત થઈને પ્રભુ થી ॥',
-      en: "By truth and compassion may this auspicious work begin, free of sin and suffering, by the Lord's grace.",
+      gu: '॥ સત્ય તથા દયાના પ્રભાવે શુભ કાર્યનો આરંભ થાય, પાપ-તાપોથી મુક્તિ પ્રાપ્ત થાય ॥',
+      en: 'By the influence of truth and compassion may this auspicious work begin, and may freedom from sin and suffering be attained.',
     },
   ],
   couple: {
@@ -223,8 +223,8 @@ export function getAllFunctions(prefs: HostPreferences): WeddingFunction[] {
       date_en: '16 January 2027',
       weekday_gu: 'શનિવાર',
       weekday_en: 'Saturday',
-      time_gu: 'સવારે ૯-૦૦ કલાકે',
-      time_en: '9:00 AM',
+      time_gu: 'સવારે ૮-૦૦ કલાકે',
+      time_en: '8:00 AM',
     },
     {
       key: 'hasta_melap',
@@ -339,47 +339,51 @@ export function buildInvitationParagraph(
     const guestGreeting = fullGuest ? `પ્રતિ ${fullGuest}, ` : '';
 
     let occasionLine =
-      'સંવત ૨૦૮૩ ને પોષ સુદ-૮ ને શનિવાર, તા. ૧૬/૧/૨૦૨૭ ના શુભ દિને તોરણ નિયત કરેલ છે.';
+      'સંવત ૨૦૮૩, પોષ સુદ ૮, શનિવાર, તા. ૧૬/૧/૨૦૨૭ ના શુભ દિને તોરણ નિયત કરેલ છે.';
     if (dayScope === 'day15') {
       occasionLine =
-        'સંવત ૨૦૮૩, તા. ૧૫/૧/૨૦૨૭ ને શુક્રવારના શુભ દિને સગાઈ, હલ્દી તથા ડાંડિયા રાસના માંગલિક પ્રસંગો નિયત કરેલ છે.';
+        'સંવત ૨૦૮૩, તા. ૧૫/૧/૨૦૨૭, શુક્રવારના શુભ દિને સગાઈ, હલ્દી તથા ડાંડિયા રાસના માંગલિક પ્રસંગો નિયત કરેલ છે.';
     } else if (dayScope === 'custom' && invitedFunctions.length > 0) {
       const has15 = invitedFunctions.some((f) => f.day === '15');
       const has16 = invitedFunctions.some((f) => f.day === '16');
       if (has15 && !has16) {
         occasionLine =
-          'તા. ૧૫/૧/૨૦૨૭ ને શુક્રવારના શુભ દિને માંગલિક પ્રસંગો નિયત કરેલ છે.';
+          'તા. ૧૫/૧/૨૦૨૭, શુક્રવારના શુભ દિને માંગલિક પ્રસંગો નિયત કરેલ છે.';
       }
     }
 
-    return `${guestGreeting}સહર્ષ ખુશાલી સાથ જણાવવાનું કે, કુળદેવી શ્રી ખોડિયાર માતાજી તથા શ્રી નાગેશ્વર ભગવાનની અસીમ કૃપાથી, ${KANKOTRI_DATA.couple.groom.town_gu} ${groomParents} ${KANKOTRI_DATA.couple.groom.name_gu} તથા ${KANKOTRI_DATA.couple.bride.town_gu} ${brideParents} ${KANKOTRI_DATA.couple.bride.name_gu} સાથે ${occasionLine} તો આ અમૂલ્ય અવસરે નવદંપતીને શુભાશિષ આપવા ${partyPhrase} પધારી શોભામાં અભિવૃદ્ધિ કરશોજી.`;
+    return `${guestGreeting}સહર્ષ ખુશાલી સાથે જણાવવાનું છે કે, કુળદેવી શ્રી ખોડિયાર માતાજી તથા શ્રી નાગેશ્વર ભગવાનની અસીમ કૃપાથી, ${KANKOTRI_DATA.couple.groom.town_gu} ${groomParents} ${KANKOTRI_DATA.couple.groom.name_gu} તથા ${KANKOTRI_DATA.couple.bride.town_gu} ${brideParents} ${KANKOTRI_DATA.couple.bride.name_gu} સાથે ${occasionLine} તો આ અમૂલ્ય અવસરે નવદંપતીને શુભ આશીષ આપવા ${partyPhrase} પધારી શોભા અભિવૃદ્ધિ કરશોજી.`;
   }
 
   // English version
   const groomParentsEn = prefs.includeGroomFather
-    ? `son of ${KANKOTRI_DATA.couple.groom.mother_en} & ${KANKOTRI_DATA.couple.groom.father_en}`
-    : `son of ${KANKOTRI_DATA.couple.groom.mother_en}`;
+    ? `son of ${KANKOTRI_DATA.couple.groom.mother_en} and ${KANKOTRI_DATA.couple.groom.father_en} ${KANKOTRI_DATA.couple.groom.town_en}`
+    : `son of ${KANKOTRI_DATA.couple.groom.mother_en} ${KANKOTRI_DATA.couple.groom.town_en}`;
 
-  const brideParentsEn = `daughter of ${KANKOTRI_DATA.couple.bride.mother_en} & ${KANKOTRI_DATA.couple.bride.father_en}`;
+  const brideParentsEn = `daughter of ${KANKOTRI_DATA.couple.bride.mother_en} and ${KANKOTRI_DATA.couple.bride.father_en} ${KANKOTRI_DATA.couple.bride.town_en}`;
 
   const partyPhraseEn =
     partyScope === 'single'
-      ? 'you to grace this joyful celebration with your presence'
+      ? 'your presence'
       : partyScope === 'couple'
-      ? 'both of you to grace this joyful celebration with your presence'
-      : 'you and your entire family to grace this joyful celebration with your presence';
+      ? 'both of your presence'
+      : 'your presence along with your family';
 
-  const salutationEn = fullGuest ? `Dear ${fullGuest}, ` : '';
+  const salutationEn = fullGuest ? `To ${fullGuest}, ` : '';
 
   let scheduleClauseEn =
-    'have their auspicious wedding fixed on Saturday, 16 January 2027 (Samvat 2083, Posh Sud 8), preceded by festivities on Friday, 15 January 2027.';
+    'have their wedding fixed on Saturday, 16 January 2027, Samvat 2083, Posh Sud 8.';
   if (dayScope === 'day15') {
     scheduleClauseEn =
-      'cordially invite you to their pre-wedding festivities on Friday, 15 January 2027.';
-  } else if (dayScope === 'day16') {
-    scheduleClauseEn =
-      'have their auspicious wedding fixed on Saturday, 16 January 2027 (Samvat 2083, Posh Sud 8).';
+      'have their pre-wedding festivities fixed on Friday, 15 January 2027.';
+  } else if (dayScope === 'custom' && invitedFunctions.length > 0) {
+    const has15 = invitedFunctions.some((f) => f.day === '15');
+    const has16 = invitedFunctions.some((f) => f.day === '16');
+    if (has15 && !has16) {
+      scheduleClauseEn =
+        'have their pre-wedding festivities fixed on Friday, 15 January 2027.';
+    }
   }
 
-  return `${salutationEn}With immense joy, by the boundless grace of our family deity Shree Khodiyar Mataji and Shree Nageshwar Bhagwan, ${KANKOTRI_DATA.couple.groom.name_en} (${groomParentsEn}, ${KANKOTRI_DATA.couple.groom.town_en}) and ${KANKOTRI_DATA.couple.bride.name_en} (${brideParentsEn}, ${KANKOTRI_DATA.couple.bride.town_en}) ${scheduleClauseEn} We warmly invite ${partyPhraseEn} and bless the couple.`;
+  return `${salutationEn}With joy and delight we inform you that, by the boundless grace of our family deity Shree Khodiyar Mataji and Shree Nageshwar Bhagwan, ${KANKOTRI_DATA.couple.groom.name_en} — ${groomParentsEn} — and ${KANKOTRI_DATA.couple.bride.name_en} — ${brideParentsEn} — ${scheduleClauseEn} Please grace this priceless occasion with ${partyPhraseEn}, bless the couple, and add to our joy.`;
 }

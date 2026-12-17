@@ -597,6 +597,8 @@ export default function App() {
                     <option value="શ્રી">શ્રી (Shri)</option>
                     <option value="શ્રીમતી">શ્રીમતી (Smt.)</option>
                     <option value="અ.સો.">અ.સો. (A.So.)</option>
+                    <option value="Shri">Shri</option>
+                    <option value="Smt.">Smt.</option>
                     <option value="Mr.">Mr.</option>
                     <option value="Mrs.">Mrs.</option>
                     <option value="Mr. & Mrs.">Mr. &amp; Mrs.</option>

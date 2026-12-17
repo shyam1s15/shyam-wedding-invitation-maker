@@ -170,7 +170,7 @@ export function downloadCalendarIcs(invitedFunctions: WeddingFunction[], guestNa
       mandap_haldi: '173000',
       sagai: '153000',
       dandiya_raas: '210000',
-      jaan_aagman: '090000',
+      jaan_aagman: '080000',
       hasta_melap: '113000',
       sneh_bhojan: '123000',
     };
