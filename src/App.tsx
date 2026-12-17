@@ -1182,7 +1182,7 @@ export default function App() {
       <footer className="no-print border-t border-[#D9C7AC] mt-16 py-6 text-center text-xs text-[#5E4347]">
         <p>
           {isGu
-            ? 'યિ. શ્યામ અને યિ. નિલાક્ષી — શુભ લગ્નોત્સવ · ૧૫–૧૬ જાન્યુઆરી, ૨૦૨૭ · જૂનાગઢ'
+            ? 'ચિ. શ્યામ અને ચિ. નિલાક્ષી — શુભ લગ્નોત્સવ · ૧૫–૧૬ જાન્યુઆરી, ૨૦૨૭ · જૂનાગઢ'
             : 'Shyam & Nilakshi · Shubh Lagnotsav · January 15–16, 2027 · Junagadh'}
         </p>
       </footer>

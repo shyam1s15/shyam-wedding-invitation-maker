@@ -172,8 +172,6 @@ function drawPageOneCover(
 
   // Center Area
   const midTop = topBannerH;
-  const midH = h - topBannerH - botBannerH;
-  const midCenterY = midTop + midH / 2;
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#8B6A2A';
@@ -183,22 +181,22 @@ function drawPageOneCover(
   ctx.fillText(
     isGu ? '॥ શુભ લગ્નોત્સવ ॥' : '॥ SHUBH LAGNOTSAV · WEDDING INVITATION ॥',
     cx,
-    midTop + 42
+    midTop + 24
   );
 
   // Calligraphy Title
   if (isGu && art.coverCalligraphy) {
-    const calW = 300;
+    const calW = 276;
     const calH = Math.round((calW * art.coverCalligraphy.height) / art.coverCalligraphy.width);
-    drawMultiplyImage(ctx, art.coverCalligraphy, cx - calW / 2, midTop + 56, calW, calH);
+    drawMultiplyImage(ctx, art.coverCalligraphy, cx - calW / 2, midTop + 34, calW, calH);
   } else {
     ctx.fillStyle = '#B0243C';
-    ctx.font = '400 66px "Great Vibes", cursive';
-    ctx.fillText('Mangal Parinay', cx, midTop + 128);
+    ctx.font = '400 62px "Great Vibes", cursive';
+    ctx.fillText('Mangal Parinay', cx, midTop + 110);
   }
 
-  // Couple Names + Shubh Lagna Seal
-  const coupleY = midCenterY + 14;
+  // Couple Names + Shubh Lagna Seal (positioned with clean clearance below calligraphy)
+  const coupleY = midTop + 196;
   ctx.fillStyle = '#B0243C';
   if (isGu) {
     ctx.font = '700 32px "Rasa", "Noto Serif Gujarati", serif';
@@ -221,17 +219,17 @@ function drawPageOneCover(
   ctx.font = isGu
     ? '600 17px "Noto Sans Gujarati", sans-serif'
     : '600 17px "Cormorant Garamond", serif';
-  ctx.fillText(isGu ? opts.prefs.coverDateGu : opts.prefs.coverDateEn, cx, coupleY + 46);
+  ctx.fillText(isGu ? opts.prefs.coverDateGu : opts.prefs.coverDateEn, cx, coupleY + 40);
 
-  // Recipient Box on Front Cover
+  // Recipient Box on Front Cover (cleanly above bottom banner)
   const boxW = 480;
-  const boxH = 104;
+  const boxH = 88;
   const boxX = cx - boxW / 2;
-  const boxY = coupleY + 68;
+  const boxY = coupleY + 54;
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
   ctx.fillRect(boxX, boxY, boxW, boxH);
-  ctx.strokeStyle = 'rgba(176, 138, 62, 0.8)';
+  ctx.strokeStyle = 'rgba(176, 138, 62, 0.85)';
   ctx.lineWidth = 1.4;
   ctx.strokeRect(boxX, boxY, boxW, boxH);
 
@@ -242,14 +240,14 @@ function drawPageOneCover(
   ctx.fillText(
     isGu ? 'સ્નેહભર્યું નિમંત્રણ · પ્રતિ' : 'CORDIALLY INVITING',
     cx,
-    boxY + 22
+    boxY + 19
   );
 
   ctx.fillStyle = '#7B1E2B';
   ctx.font = isGu
-    ? '700 22px "Rasa", "Noto Serif Gujarati", serif'
-    : '700 22px "Cormorant Garamond", serif';
-  ctx.fillText(displayGuest, cx, boxY + 50);
+    ? '700 21px "Rasa", "Noto Serif Gujarati", serif'
+    : '700 21px "Cormorant Garamond", serif';
+  ctx.fillText(displayGuest, cx, boxY + 44);
 
   ctx.fillStyle = '#3F2428';
   ctx.font = isGu
@@ -258,7 +256,7 @@ function drawPageOneCover(
   ctx.fillText(
     getPartyCoverBadge(opts.partyScope, opts.language),
     cx,
-    boxY + 73
+    boxY + 64
   );
 
   ctx.fillStyle = '#7B1E2B';
@@ -268,7 +266,7 @@ function drawPageOneCover(
   ctx.fillText(
     getDaySummaryText(opts.dayScope, opts.invitedFunctions, opts.language),
     cx,
-    boxY + 93
+    boxY + 81
   );
 }
 
@@ -298,7 +296,7 @@ function drawPageTwoInvitation(
     ctx.drawImage(art.insideTopArch, 0, 0, w, archH);
   }
 
-  // Samvat & BOOK - POST
+  // Samvat header
   ctx.fillStyle = '#7B1E2B';
   ctx.textAlign = 'left';
   ctx.font = isGu
@@ -309,9 +307,6 @@ function drawPageTwoInvitation(
     40,
     126
   );
-  ctx.textAlign = 'right';
-  ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(KANKOTRI_DATA.meta.postal_line, w - 40, 126);
 
   ctx.strokeStyle = '#D4C0A1';
   ctx.lineWidth = 1;
@@ -825,7 +820,7 @@ export async function exportKankotriPdf(opts: ExportPdfOptions): Promise<string>
 
   const art = await loadKankotriArtwork();
 
-  // Render each page at crisp 2x portrait A4 proportion
+  // Render each page at crisp 2x portrait A4 proportion with lossless PNG
   const logicalW = 794;
   const logicalH = 1123;
   const scale = 2;
@@ -835,6 +830,8 @@ export async function exportKankotriPdf(opts: ExportPdfOptions): Promise<string>
   canvas.height = logicalH * scale;
   const ctx = canvas.getContext('2d')!;
   ctx.scale(scale, scale);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -848,17 +845,17 @@ export async function exportKankotriPdf(opts: ExportPdfOptions): Promise<string>
 
   // Page 1: Ganpati Ji Front Cover
   drawPageOneCover(ctx, logicalW, logicalH, opts, art);
-  doc.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, pdfW, pdfH);
+  doc.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pdfW, pdfH, undefined, 'FAST');
 
   // Page 2: Personal Invitation Details
   doc.addPage();
   drawPageTwoInvitation(ctx, logicalW, logicalH, opts, art);
-  doc.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, pdfW, pdfH);
+  doc.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pdfW, pdfH, undefined, 'FAST');
 
   // Page 3: Haldi, Wedding Ceremonies & Venue
   doc.addPage();
   drawPageThreeCeremonies(ctx, logicalW, logicalH, opts, art);
-  doc.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, pdfW, pdfH);
+  doc.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pdfW, pdfH, undefined, 'FAST');
 
   const slug = (opts.guestName.trim() || 'guest')
     .toLowerCase()

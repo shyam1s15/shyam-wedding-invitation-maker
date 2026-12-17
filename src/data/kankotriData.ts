@@ -71,7 +71,6 @@ export const KANKOTRI_DATA = {
     wedding_date_iso: '2027-01-16',
     wedding_weekday_gu: 'શનિવાર',
     wedding_weekday_en: 'Saturday',
-    postal_line: 'BOOK - POST',
   },
   invocations: [
     { gu: '॥ શ્રી ગણેશાય નમઃ ॥', en: '॥ Shree Ganeshay Namah ॥' },
@@ -90,7 +89,7 @@ export const KANKOTRI_DATA = {
   ],
   couple: {
     groom: {
-      name_gu: 'યિ. શ્યામ',
+      name_gu: 'ચિ. શ્યામ',
       name_en: 'Shyam',
       full_en: 'Shyam Kachhadiya',
       surname_gu: 'કાછડિયા',
@@ -102,13 +101,13 @@ export const KANKOTRI_DATA = {
       town_en: 'of Junagadh',
     },
     bride: {
-      name_gu: 'યિ. નિલાક્ષી',
+      name_gu: 'ચિ. નિલાક્ષી',
       name_en: 'Nilakshi',
       full_en: 'Nilakshi Gayan',
       surname_gu: 'ગાયન',
       father_gu: 'શ્રી અખિલભાઈ ચંદ્રાભાઈ ગાયન',
       father_en: 'Shri Akhilbhai Chandrabhai Gayan',
-      mother_gu: 'અ.સો. તોળાબેન',
+      mother_gu: 'અ.સો. તોરાબેન',
       mother_en: 'A.So. Toraben',
       town_gu: 'ગોળેશ્વર નિવાસી',
       town_en: 'of Goleshwar',
@@ -211,8 +210,8 @@ export function getAllFunctions(prefs: HostPreferences): WeddingFunction[] {
       date_en: '15 January 2027',
       weekday_gu: 'શુક્રવાર',
       weekday_en: 'Friday',
-      time_gu: 'સાંજે ૮-૦૦ કલાકે',
-      time_en: '8:00 PM',
+      time_gu: 'સાંજે ૯-૦૦ કલાકે',
+      time_en: '9:00 PM',
     },
     {
       key: 'jaan_aagman',

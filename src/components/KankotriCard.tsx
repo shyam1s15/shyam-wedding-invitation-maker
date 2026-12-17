@@ -88,7 +88,7 @@ export function KankotriPageOneCover({
           </h2>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-y-1">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-y-1">
           <span
             className={`text-2xl sm:text-3xl font-bold text-[#B0243C] ${
               isGu ? 'font-gu-display' : 'font-en-display'
@@ -192,13 +192,10 @@ export function KankotriPageTwoInvitation({
       />
 
       <div className="px-5 sm:px-8 pb-6 -mt-1">
-        {/* Samvat & BOOK-POST */}
+        {/* Samvat */}
         <div className="flex items-center justify-between text-xs text-[#7B1E2B]/85 pb-3 border-b border-[#D4C0A1]">
           <span className={isGu ? 'font-gu-body' : 'font-en-display text-sm'}>
             {isGu ? KANKOTRI_DATA.meta.samvat_gu : KANKOTRI_DATA.meta.samvat_en}
-          </span>
-          <span className="font-ui tracking-[0.16em] font-bold uppercase text-[11px] text-[#7B1E2B]">
-            {KANKOTRI_DATA.meta.postal_line}
           </span>
         </div>
 

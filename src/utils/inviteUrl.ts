@@ -123,7 +123,7 @@ export function buildWhatsAppMessage(
       .join('\n');
 
     return `॥ શ્રી ગણેશાય નમઃ ॥
-*શુભ લગ્નોત્સવ — યિ. શ્યામ અને યિ. નિલાક્ષી*
+*શુભ લગ્નોત્સવ — ચિ. શ્યામ અને ચિ. નિલાક્ષી*
 
 ${greeting}
 ${badge}
@@ -169,7 +169,7 @@ export function downloadCalendarIcs(invitedFunctions: WeddingFunction[], guestNa
     const startHourMap: Record<FunctionKey, string> = {
       mandap_haldi: '173000',
       sagai: '153000',
-      dandiya_raas: '200000',
+      dandiya_raas: '210000',
       jaan_aagman: '090000',
       hasta_melap: '113000',
       sneh_bhojan: '123000',
@@ -177,7 +177,7 @@ export function downloadCalendarIcs(invitedFunctions: WeddingFunction[], guestNa
     const endHourMap: Record<FunctionKey, string> = {
       mandap_haldi: '193000',
       sagai: '173000',
-      dandiya_raas: '223000',
+      dandiya_raas: '233000',
       jaan_aagman: '110000',
       hasta_melap: '130000',
       sneh_bhojan: '143000',
