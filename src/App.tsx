@@ -34,6 +34,7 @@ import {
   KankotriCardStage,
 } from './components/KankotriCard';
 import { GuestListManager } from './components/GuestListManager';
+import { QuickShareView } from './components/QuickShareView';
 import { exportKankotriPdf } from './utils/exportKankotriPdf';
 import {
   buildShareableInviteUrl,
@@ -55,11 +56,26 @@ const DEFAULT_SELECTED_EVENTS: FunctionKey[] = [
   'sneh_bhojan',
 ];
 
+function isQuickRoute(): boolean {
+  if (typeof window === 'undefined') return false;
+  const { pathname, search, hash } = window.location;
+  const params = new URLSearchParams(search);
+  return (
+    params.get('mode') === 'quick' ||
+    params.get('quick') === '1' ||
+    hash === '#quick' ||
+    hash === '#/quick' ||
+    /\/quick\/?$/i.test(pathname)
+  );
+}
+
 export default function App() {
   const initialFromUrl = useMemo(() => {
     if (typeof window === 'undefined') return {};
     return parseInviteFromUrl(window.location.search);
   }, []);
+
+  const [isQuickShare, setIsQuickShare] = useState<boolean>(() => isQuickRoute());
 
   const [prefs, setPrefs] = useState<HostPreferences>(() =>
     loadHostPreferences(DEFAULT_HOST_PREFERENCES)
@@ -98,6 +114,37 @@ export default function App() {
   useEffect(() => {
     saveHostPreferences(prefs);
   }, [prefs]);
+
+  useEffect(() => {
+    const syncRoute = () => setIsQuickShare(isQuickRoute());
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
+
+  const openQuickShareTab = () => {
+    const url = new URL(window.location.href);
+    url.search = '?mode=quick';
+    url.hash = '';
+    window.history.pushState({}, '', url.toString());
+    setIsQuickShare(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openStudioFromQuick = () => {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.hash = '';
+    if (/\/quick\/?$/i.test(url.pathname)) {
+      url.pathname = url.pathname.replace(/\/quick\/?$/i, '/');
+    }
+    window.history.pushState({}, '', url.toString());
+    setIsQuickShare(false);
+    setIsGuestView(false);
+  };
 
   const isGu = language === 'gu';
   const allFunctions = useMemo(() => getAllFunctions(prefs), [prefs]);
@@ -220,6 +267,19 @@ export default function App() {
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     KANKOTRI_DATA.venue.mapsQuery
   )}`;
+
+  // -------------------------------------------------------------------------
+  // ELDER-FRIENDLY QUICK SHARE MODE (?mode=quick | #/quick | /quick)
+  // -------------------------------------------------------------------------
+  if (isQuickShare) {
+    return (
+      <QuickShareView
+        prefs={prefs}
+        initialLang={language}
+        onOpenStudio={openStudioFromQuick}
+      />
+    );
+  }
 
   // -------------------------------------------------------------------------
   // GUEST VIEW MODE (opened via personalized ?to=... link or "Preview as Guest")
@@ -457,6 +517,14 @@ export default function App() {
             <a href="#venue-details" className="hover:text-[#B0243C] transition-colors whitespace-nowrap shrink-0">
               {isGu ? 'સ્થળ અને પરિવાર' : 'Venue & Family'}
             </a>
+            <button
+              type="button"
+              onClick={openQuickShareTab}
+              className="inline-flex items-center gap-1.5 text-[#15803D] font-semibold hover:text-[#166534] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4 shrink-0" />
+              <span>{isGu ? 'સરળ WhatsApp શેર' : 'Quick Send'}</span>
+            </button>
           </nav>
 
           {/* Zone 3: Single Primary Action */}
@@ -546,6 +614,15 @@ export default function App() {
             >
               <Eye className="w-4 h-4 shrink-0" />
               <span>{isGu ? 'મહેમાન વ્યૂ જુઓ' : 'Preview Guest View'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={openQuickShareTab}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#16A34A] hover:bg-[#15803D] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4 shrink-0" />
+              <span>{isGu ? 'સરળ WhatsApp શેર' : 'Quick WhatsApp Tab'}</span>
             </button>
           </div>
         </div>

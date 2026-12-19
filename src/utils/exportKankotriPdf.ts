@@ -813,7 +813,15 @@ function drawPageThreeCeremonies(
   }
 }
 
-export async function exportKankotriPdf(opts: ExportPdfOptions): Promise<string> {
+export interface GeneratedPdfResult {
+  file: File;
+  blob: Blob;
+  filename: string;
+}
+
+export async function createKankotriPdfFile(
+  opts: ExportPdfOptions
+): Promise<GeneratedPdfResult> {
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready;
   }
@@ -863,6 +871,20 @@ export async function exportKankotriPdf(opts: ExportPdfOptions): Promise<string>
     .replace(/^-|-$/g, '');
 
   const filename = `Shyam-Nilakshi-Kankotri-${slug || 'invite'}.pdf`;
-  doc.save(filename);
+  const blob = doc.output('blob');
+  const file = new File([blob], filename, { type: 'application/pdf' });
+  return { file, blob, filename };
+}
+
+export async function exportKankotriPdf(opts: ExportPdfOptions): Promise<string> {
+  const { blob, filename } = await createKankotriPdfFile(opts);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
   return filename;
 }
