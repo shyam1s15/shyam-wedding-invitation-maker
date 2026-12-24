@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "WeddingWorkspace": {
+      "title": "WeddingWorkspace",
+      "description": "Shared wedding preparation workspace metadata for cross-device Pujapa tracking.",
+      "type": "object",
+      "properties": {
+        "weddingId": {
+          "type": "string",
+          "description": "Workspace identifier matching the document ID.",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the wedding preparation workspace.",
+          "maxLength": 120
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the workspace owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Verified email address of the workspace owner.",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace was created."
+        }
+      },
+      "required": ["weddingId", "title", "ownerUid", "ownerEmail", "createdAt"]
+    },
+    "AllowedMember": {
+      "title": "AllowedMember",
+      "description": "Family member allowed to view and update the wedding Pujapa checklist.",
+      "type": "object",
+      "properties": {
+        "weddingId": {
+          "type": "string",
+          "description": "Parent wedding workspace ID.",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Lowercase Google email address granted access.",
+          "maxLength": 200,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "emailKey": {
+          "type": "string",
+          "description": "Sanitized document ID derived from lowercase email.",
+          "maxLength": 220,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "label": {
+          "type": "string",
+          "description": "Optional friendly family label (e.g. Mummy, Papa).",
+          "maxLength": 80
+        },
+        "addedByUid": {
+          "type": "string",
+          "description": "UID of the owner who granted access.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when access was granted."
+        }
+      },
+      "required": ["weddingId", "email", "emailKey", "label", "addedByUid", "createdAt"]
+    },
+    "PujapaItemState": {
+      "title": "PujapaItemState",
+      "description": "Persistent cross-device received state and audit metadata for a single Pujapa item.",
+      "type": "object",
+      "properties": {
+        "weddingId": {
+          "type": "string",
+          "description": "Parent wedding workspace ID.",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemId": {
+          "type": "string",
+          "description": "Canonical item identifier matching the document ID.",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "description": "Which Pujapa list this item belongs to.",
+          "enum": ["dikri_mandva", "dikra_lagn"]
+        },
+        "is_received": {
+          "type": "boolean",
+          "description": "Whether the item has been received/arranged."
+        },
+        "updated_by_uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the last person to update this item.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updated_by_name": {
+          "type": "string",
+          "description": "Display name or email of the last updater.",
+          "maxLength": 120
+        },
+        "updated_by_device": {
+          "type": "string",
+          "description": "Device label (e.g. iPhone · Safari or custom label) that made the last update.",
+          "maxLength": 100
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "weddingId",
+        "itemId",
+        "category",
+        "is_received",
+        "updated_by_uid",
+        "updated_by_name",
+        "updated_by_device",
+        "updated_at"
+      ]
+    }
+  },
+  "firestore": {
+    "/weddings/{weddingId}": {
+      "schema": { "$ref": "#/entities/WeddingWorkspace" },
+      "description": "Top-level wedding preparation workspace metadata owned by the host."
+    },
+    "/weddings/{weddingId}/allowed_emails/{emailKey}": {
+      "schema": { "$ref": "#/entities/AllowedMember" },
+      "description": "Family email allowlist controlled exclusively by the workspace owner."
+    },
+    "/weddings/{weddingId}/pujapa_items/{itemId}": {
+      "schema": { "$ref": "#/entities/PujapaItemState" },
+      "description": "Live cross-device state for each Pujapa checklist item, including who updated it and from which device."
+    }
+  }
+}

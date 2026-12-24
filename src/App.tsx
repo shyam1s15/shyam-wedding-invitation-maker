@@ -5,6 +5,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  ClipboardCheck,
   Copy,
   ExternalLink,
   Eye,
@@ -34,6 +35,7 @@ import {
   KankotriCardStage,
 } from './components/KankotriCard';
 import { GuestListManager } from './components/GuestListManager';
+import { PujapaChecklistView } from './components/PujapaChecklistView';
 import { QuickShareView } from './components/QuickShareView';
 import { exportKankotriPdf } from './utils/exportKankotriPdf';
 import {
@@ -69,6 +71,22 @@ function isQuickRoute(): boolean {
   );
 }
 
+function isPreparationsRoute(): boolean {
+  if (typeof window === 'undefined') return false;
+  const { pathname, search, hash } = window.location;
+  const params = new URLSearchParams(search);
+  const mode = params.get('mode');
+  return (
+    mode === 'preparations' ||
+    mode === 'pujapa' ||
+    hash === '#preparations' ||
+    hash === '#/preparations' ||
+    hash === '#pujapa' ||
+    hash === '#/pujapa' ||
+    /\/(preparations|pujapa)\/?$/i.test(pathname)
+  );
+}
+
 export default function App() {
   const initialFromUrl = useMemo(() => {
     if (typeof window === 'undefined') return {};
@@ -76,6 +94,9 @@ export default function App() {
   }, []);
 
   const [isQuickShare, setIsQuickShare] = useState<boolean>(() => isQuickRoute());
+  const [isPreparations, setIsPreparations] = useState<boolean>(() =>
+    isPreparationsRoute()
+  );
 
   const [prefs, setPrefs] = useState<HostPreferences>(() =>
     loadHostPreferences(DEFAULT_HOST_PREFERENCES)
@@ -116,7 +137,10 @@ export default function App() {
   }, [prefs]);
 
   useEffect(() => {
-    const syncRoute = () => setIsQuickShare(isQuickRoute());
+    const syncRoute = () => {
+      setIsQuickShare(isQuickRoute());
+      setIsPreparations(isPreparationsRoute());
+    };
     window.addEventListener('popstate', syncRoute);
     window.addEventListener('hashchange', syncRoute);
     return () => {
@@ -127,10 +151,28 @@ export default function App() {
 
   const openQuickShareTab = () => {
     const url = new URL(window.location.href);
+    if (/\/(preparations|pujapa)\/?$/i.test(url.pathname)) {
+      url.pathname = url.pathname.replace(/\/(preparations|pujapa)\/?$/i, '/');
+    }
     url.search = '?mode=quick';
     url.hash = '';
     window.history.pushState({}, '', url.toString());
+    setIsPreparations(false);
     setIsQuickShare(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openPreparationsTab = () => {
+    const url = new URL(window.location.href);
+    if (/\/quick\/?$/i.test(url.pathname)) {
+      url.pathname = url.pathname.replace(/\/quick\/?$/i, '/');
+    }
+    url.search = '?mode=preparations';
+    url.hash = '';
+    window.history.pushState({}, '', url.toString());
+    setIsQuickShare(false);
+    setIsGuestView(false);
+    setIsPreparations(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -138,11 +180,12 @@ export default function App() {
     const url = new URL(window.location.href);
     url.search = '';
     url.hash = '';
-    if (/\/quick\/?$/i.test(url.pathname)) {
-      url.pathname = url.pathname.replace(/\/quick\/?$/i, '/');
+    if (/\/(quick|preparations|pujapa)\/?$/i.test(url.pathname)) {
+      url.pathname = url.pathname.replace(/\/(quick|preparations|pujapa)\/?$/i, '/');
     }
     window.history.pushState({}, '', url.toString());
     setIsQuickShare(false);
+    setIsPreparations(false);
     setIsGuestView(false);
   };
 
@@ -267,6 +310,20 @@ export default function App() {
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     KANKOTRI_DATA.venue.mapsQuery
   )}`;
+
+  // -------------------------------------------------------------------------
+  // WEDDING PREPARATIONS — PUJAPA CHECKLIST (?mode=preparations | /preparations)
+  // -------------------------------------------------------------------------
+  if (isPreparations) {
+    return (
+      <PujapaChecklistView
+        language={language}
+        onChangeLanguage={setLanguage}
+        onBackToStudio={openStudioFromQuick}
+        onOpenQuickShare={openQuickShareTab}
+      />
+    );
+  }
 
   // -------------------------------------------------------------------------
   // ELDER-FRIENDLY QUICK SHARE MODE (?mode=quick | #/quick | /quick)
@@ -504,7 +561,7 @@ export default function App() {
           </a>
 
           {/* Zone 2: Clean Single-line Nav Links */}
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#5E4347]">
+          <nav className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium text-[#5E4347]">
             <a href="#studio" className="hover:text-[#B0243C] transition-colors whitespace-nowrap shrink-0">
               {isGu ? 'કંકોત્રી સ્ટુડિયો' : 'Card Studio'}
             </a>
@@ -517,6 +574,14 @@ export default function App() {
             <a href="#venue-details" className="hover:text-[#B0243C] transition-colors whitespace-nowrap shrink-0">
               {isGu ? 'સ્થળ અને પરિવાર' : 'Venue & Family'}
             </a>
+            <button
+              type="button"
+              onClick={openPreparationsTab}
+              className="inline-flex items-center gap-1.5 text-[#7B1E2B] font-semibold hover:text-[#B0243C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <ClipboardCheck className="w-4 h-4 shrink-0" />
+              <span>{isGu ? 'તૈયારીઓ' : 'Preparations'}</span>
+            </button>
             <button
               type="button"
               onClick={openQuickShareTab}
@@ -614,6 +679,15 @@ export default function App() {
             >
               <Eye className="w-4 h-4 shrink-0" />
               <span>{isGu ? 'મહેમાન વ્યૂ જુઓ' : 'Preview Guest View'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={openPreparationsTab}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#7B1E2B] border border-[#B08A3E] bg-[#FBF3E4] hover:bg-[#F5E7CE] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <ClipboardCheck className="w-4 h-4 shrink-0" />
+              <span>{isGu ? 'લગ્ન તૈયારીઓ · પૂજાપા' : 'Preparations · Pujapa'}</span>
             </button>
 
             <button

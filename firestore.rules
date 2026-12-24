@@ -1,0 +1,272 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -----------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -----------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailKey(key) {
+      return key is string
+        && key.size() >= 3
+        && key.size() <= 220
+        && key.matches('^[a-z0-9_]+$');
+    }
+
+    function emailToKey(email) {
+      return email.lower().replace('[^a-z0-9]', '_');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email.lower() == 'shyam1.ss15@gmail.com';
+    }
+
+    function isWeddingMember(weddingId) {
+      return isAdmin()
+        || (
+          isVerifiedUser()
+          && exists(
+            /databases/$(database)/documents/weddings/$(weddingId)/allowed_emails/$(emailToKey(request.auth.token.email))
+          )
+        );
+    }
+
+    // -----------------------------------------------------------------------
+    // Entity Validation Blueprints (synchronized with firebase-blueprint.json)
+    // -----------------------------------------------------------------------
+    function isValidWorkspace(data, weddingId) {
+      return data.keys().hasAll(['weddingId', 'title', 'ownerUid', 'ownerEmail', 'createdAt'])
+        && data.keys().hasOnly(['weddingId', 'title', 'ownerUid', 'ownerEmail', 'createdAt'])
+        && data.weddingId is string
+        && data.weddingId.size() >= 1
+        && data.weddingId.size() <= 64
+        && data.weddingId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.weddingId == weddingId
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerEmail is string
+        && data.ownerEmail.size() >= 3
+        && data.ownerEmail.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAllowedMember(data, weddingId, emailKey) {
+      return data.keys().hasAll(['weddingId', 'email', 'emailKey', 'label', 'addedByUid', 'createdAt'])
+        && data.keys().hasOnly(['weddingId', 'email', 'emailKey', 'label', 'addedByUid', 'createdAt'])
+        && data.weddingId is string
+        && data.weddingId.size() >= 1
+        && data.weddingId.size() <= 64
+        && data.weddingId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.weddingId == weddingId
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 200
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.emailKey is string
+        && data.emailKey.size() >= 3
+        && data.emailKey.size() <= 220
+        && data.emailKey.matches('^[a-z0-9_]+$')
+        && data.emailKey == emailKey
+        && data.emailKey == emailToKey(data.email)
+        && data.label is string
+        && data.label.size() <= 80
+        && data.addedByUid is string
+        && data.addedByUid.size() >= 1
+        && data.addedByUid.size() <= 128
+        && data.addedByUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPujapaItem(data, weddingId, itemId) {
+      return data.keys().hasAll([
+          'weddingId',
+          'itemId',
+          'category',
+          'is_received',
+          'updated_by_uid',
+          'updated_by_name',
+          'updated_by_device',
+          'updated_at'
+        ])
+        && data.keys().hasOnly([
+          'weddingId',
+          'itemId',
+          'category',
+          'is_received',
+          'updated_by_uid',
+          'updated_by_name',
+          'updated_by_device',
+          'updated_at'
+        ])
+        && data.weddingId is string
+        && data.weddingId.size() >= 1
+        && data.weddingId.size() <= 64
+        && data.weddingId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.weddingId == weddingId
+        && data.itemId is string
+        && data.itemId.size() >= 1
+        && data.itemId.size() <= 64
+        && data.itemId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.itemId == itemId
+        && data.category is string
+        && data.category in ['dikri_mandva', 'dikra_lagn']
+        && data.is_received is bool
+        && data.updated_by_uid is string
+        && data.updated_by_uid.size() >= 1
+        && data.updated_by_uid.size() <= 128
+        && data.updated_by_uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updated_by_uid == request.auth.uid
+        && data.updated_by_name is string
+        && data.updated_by_name.size() >= 1
+        && data.updated_by_name.size() <= 120
+        && data.updated_by_device is string
+        && data.updated_by_device.size() >= 1
+        && data.updated_by_device.size() <= 100
+        && data.updated_at is timestamp;
+    }
+
+    // -----------------------------------------------------------------------
+    // Wedding Workspace
+    // -----------------------------------------------------------------------
+    match /weddings/{weddingId} {
+      allow get: if isVerifiedUser()
+        && isValidId(weddingId)
+        && isWeddingMember(weddingId);
+
+      allow list: if false;
+
+      allow create: if isAdmin()
+        && isValidId(weddingId)
+        && isValidWorkspace(incoming(), weddingId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().ownerEmail.lower() == request.auth.token.email.lower()
+        && incoming().createdAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(weddingId)
+        && isValidWorkspace(incoming(), weddingId)
+        && incoming().weddingId == existing().weddingId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().ownerEmail == existing().ownerEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title']);
+
+      allow delete: if false;
+
+      // ---------------------------------------------------------------------
+      // Allowed Family Members (PII — owner manages/lists; member reads own)
+      // ---------------------------------------------------------------------
+      match /allowed_emails/{emailKey} {
+        allow get: if isVerifiedUser()
+          && isValidId(weddingId)
+          && isValidEmailKey(emailKey)
+          && (isAdmin() || emailKey == emailToKey(request.auth.token.email));
+
+        allow list: if isAdmin()
+          && isValidId(weddingId)
+          && existing().weddingId == weddingId;
+
+        allow create: if isAdmin()
+          && isValidId(weddingId)
+          && isValidEmailKey(emailKey)
+          && isValidAllowedMember(incoming(), weddingId, emailKey)
+          && incoming().addedByUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/weddings/$(weddingId));
+
+        allow update: if isAdmin()
+          && isValidId(weddingId)
+          && isValidEmailKey(emailKey)
+          && isValidAllowedMember(incoming(), weddingId, emailKey)
+          && incoming().weddingId == existing().weddingId
+          && incoming().email == existing().email
+          && incoming().emailKey == existing().emailKey
+          && incoming().addedByUid == existing().addedByUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['label']);
+
+        allow delete: if isAdmin()
+          && isValidId(weddingId)
+          && isValidEmailKey(emailKey);
+      }
+
+      // ---------------------------------------------------------------------
+      // Pujapa Preparation Items (Shared across owner & allowed family members)
+      // ---------------------------------------------------------------------
+      match /pujapa_items/{itemId} {
+        allow get: if isVerifiedUser()
+          && isValidId(weddingId)
+          && isValidId(itemId)
+          && isWeddingMember(weddingId);
+
+        allow list: if isVerifiedUser()
+          && isValidId(weddingId)
+          && existing().weddingId == weddingId
+          && isWeddingMember(weddingId);
+
+        allow create: if isVerifiedUser()
+          && isValidId(weddingId)
+          && isValidId(itemId)
+          && isValidPujapaItem(incoming(), weddingId, itemId)
+          && incoming().updated_at == request.time
+          && isWeddingMember(weddingId)
+          && existsAfter(/databases/$(database)/documents/weddings/$(weddingId));
+
+        allow update: if isVerifiedUser()
+          && isValidId(weddingId)
+          && isValidId(itemId)
+          && isValidPujapaItem(incoming(), weddingId, itemId)
+          && incoming().weddingId == existing().weddingId
+          && incoming().itemId == existing().itemId
+          && incoming().category == existing().category
+          && incoming().updated_at == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'is_received',
+            'updated_by_uid',
+            'updated_by_name',
+            'updated_by_device',
+            'updated_at'
+          ])
+          && isWeddingMember(weddingId);
+
+        allow delete: if isAdmin()
+          && isValidId(weddingId)
+          && isValidId(itemId);
+      }
+    }
+  }
+}
