@@ -388,11 +388,15 @@ function drawPageTwoInvitation(
   ctx.font = isGu
     ? '600 13.5px "Noto Sans Gujarati", sans-serif'
     : '600 13px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(
+  let phoneY = addrY + 8;
+  for (const wl of wrapLines(
+    ctx,
     isGu ? KANKOTRI_DATA.host.phone_gu : KANKOTRI_DATA.host.phone,
-    leftX,
-    addrY + 8
-  );
+    270
+  )) {
+    ctx.fillText(wl, leftX, phoneY);
+    phoneY += 18;
+  }
 
   // Scalloped "To" Box
   const toBoxH = 186;

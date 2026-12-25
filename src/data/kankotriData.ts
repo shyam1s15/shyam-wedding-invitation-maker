@@ -145,9 +145,9 @@ export const KANKOTRI_DATA = {
       'Opposite Rudradhan Apartment, Giriraj Road, Junagadh',
       'Shyamsundar, Ambavadi, Junagadh',
     ],
-    phone_gu: 'મો. ૯૬૮૬૮ ૮૪૫૬૬',
-    phone: '+91 96868 84566',
-    phone_raw: '9686884566',
+    phone_gu: 'મો. ૯૫૮૬૮ ૮૪૫૬૬ / ૯૧૦૬૬ ૦૮૮૮૬',
+    phone: '+91 95868 84566 / 91066 08886',
+    phone_raw: '9586884566',
   },
   family: {
     snehadhin_heading_gu: '॥ શ્રી સ્નેહાધીન ॥',
